@@ -1,12 +1,12 @@
 Due to KMM only being able to interact with Objective-C instead of directly with Swift, implementing the architecture and using ViewModel instances as state providing objects for SwiftUI Views was not straightforward. On this page you'll find explanations of problems that were encountered during the initial implementation as well their solutions.
 
-Using Kotlin's Flow in Swift
+## Using Kotlin's Flow in Swift
 
 We use StateFlows as the standard observable class in Kotlin. StateFlows can be interacted with from within coroutines and map to the observable protocol Flow. Since our ViewModel classes expose their respective State and Route values via Flows it was necessary to be able to listen to a Flow in Swift.
 
 Flow maps to Kotlinx_coroutines_coreStateFlow which is usable in Swift. While it is generally possible to collect the emitted values, you have to jump through some hoops. The more glaring issue is that Kotlinx_coroutines_coreStateFlow does not expose any information as to what type its contained elements are. Without exposed type information it would be necessary to unsafely cast the emitted element to a type that we think it may be. Also, without any generic type information we are not able to implement generic solutions that can use any Kotlinx_coroutines_coreStateFlow object and interact with it.
 
-The solution
+### The solution
 
 First order of business was creating a wrapper class for Flow that exposes its generic type information to Objective-C (and by extension Swift):
 
@@ -70,7 +70,7 @@ The function basically just creates a transparent Subject and uses the CFlow.wat
 
 We can now use this AnyPublisher which retains the generic type information in our SwiftUI Views.
 
-ObservableObject
+## ObservableObject
 
 SwiftUI's Views work best with state that comes in the form of a  struct. Since structs are immutable value types, a View immediately gets rerendered on any change. If you want classes to be able to provide state, there needs to be a method for the class to let the View know that its underlying properties have changed. Since the reference to the class always stays the same when its properties change values, the View is obvlivious to the change.
 
