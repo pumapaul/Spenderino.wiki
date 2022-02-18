@@ -35,17 +35,15 @@ Our abstract base ViewModel class exposes CFlow instances for its state and rout
 
     abstract class ViewModel<Action, Route, State>(
         state: State,
-        route: Route? = null,
-    	// ...
+        route: Route? = null
     ) : ViewModeling<Action, Route, State>, KoinComponent {
         override val wrappedState: CFlow<State>
             get() = mutableState.wrap()
         override val wrappedRoute: CFlow<Route?>
             get() = mutableRoute.wrap()
-    	// ...
+
         private val mutableState = MutableStateFlow(state)
         private val mutableRoute = MutableStateFlow(route)
-    	// ...
     }
 
 
